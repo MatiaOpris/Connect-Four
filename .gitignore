@@ -1,0 +1,58 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Python virtual environments & caches
+.venv/
+venv/
+ENV/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.installed.cfg
+*.egg
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Build & distribution outputs
+dist/
+build/
+out/
+apps/desktop/.vite/
+apps/desktop/out/
+apps/desktop/dist/
+coverage/
+test-results/
+playwright-report/
+blob-report/
+
+# Secrets & environment configuration (never commit real secrets)
+.env
+.env.*
+!.env.example
+apps/desktop/.env
+apps/desktop/.env.*
+!apps/desktop/.env.example
+supabase/.temp/
+supabase/.branches/
+
+# Local credentials & runtime artifacts
+*.pem
+*.key
+session.bin
+*.sqlite
+*.db
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.idea/
+.vscode/*
+!.vscode/extensions.json
