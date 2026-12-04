@@ -19,10 +19,13 @@ export const IPC_CHANNELS = {
 export const SecureStoreKeySchema = z
   .string()
   .min(6)
-  .max(128)
-  .regex(/^sb-[a-z0-9_-]+-auth-token(?:-code-verifier|-user)?$/i, {
-    message: 'Key rejected: only Supabase Auth token keys are permitted',
-  });
+  .max(192)
+  .regex(
+    /^sb-[a-z0-9_-]+-auth-token(?:-(?:user|code-verifier|flows-code-verifier|flow-[a-z0-9_-]+-code-verifier))?$/i,
+    {
+      message: 'Key rejected: only Supabase Auth token keys are permitted',
+    },
+  );
 
 export const SecureStoreSetPayloadSchema = z
   .object({
