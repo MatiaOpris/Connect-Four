@@ -1,0 +1,3 @@
+-- Intentionally minimal seed file.
+-- Profiles and games are created dynamically through authenticated user registration
+-- (`on_auth_user_created` trigger) and server-side Edge Function RPCs.

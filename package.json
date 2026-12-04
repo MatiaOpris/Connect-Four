@@ -19,7 +19,7 @@
     "test": "npm run test:engine && npm run test:edge && npm --workspace @connect-four/desktop run test",
     "test:engine": ".venv/bin/pytest engine/tests -v",
     "test:desktop": "npm --workspace @connect-four/desktop run test",
-    "test:edge": "npx deno test --allow-env supabase/functions",
+    "test:edge": "./node_modules/.bin/deno test --config supabase/functions/deno.json --allow-env supabase/functions",
     "test:e2e": "npm --workspace @connect-four/desktop run test:e2e",
     "test:db:supabase": "npx supabase test db"
   },
