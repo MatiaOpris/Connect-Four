@@ -1,0 +1,35 @@
+{
+  "name": "connect-four-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Full-stack Connect Four desktop application (Electron, React, Supabase, preserved Python engine)",
+  "workspaces": [
+    "apps/desktop"
+  ],
+  "scripts": {
+    "dev": "concurrently -n engine,desktop -c cyan,magenta \"npm run dev:engine\" \"npm run dev:desktop\"",
+    "dev:engine": ".venv/bin/uvicorn service.app:create_app --factory --app-dir engine --host 127.0.0.1 --port 8787 --reload",
+    "dev:desktop": "npm --workspace @connect-four/desktop run start",
+    "build": "npm --workspace @connect-four/desktop run typecheck && npm --workspace @connect-four/desktop run build:renderer",
+    "package": "npm --workspace @connect-four/desktop run package",
+    "make": "npm --workspace @connect-four/desktop run make",
+    "lint": "npm run lint:engine && npm --workspace @connect-four/desktop run lint",
+    "lint:engine": ".venv/bin/ruff check engine/service engine/tests",
+    "typecheck": "npm --workspace @connect-four/desktop run typecheck",
+    "test": "npm run test:engine && npm run test:edge && npm --workspace @connect-four/desktop run test",
+    "test:engine": ".venv/bin/pytest engine/tests -v",
+    "test:desktop": "npm --workspace @connect-four/desktop run test",
+    "test:edge": "npx deno test --allow-env supabase/functions",
+    "test:e2e": "npm --workspace @connect-four/desktop run test:e2e",
+    "test:db:supabase": "npx supabase test db"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0",
+    "deno": "^2.1.4",
+    "prettier": "^3.4.2",
+    "supabase": "^2.6.8"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

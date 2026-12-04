@@ -221,11 +221,11 @@ class ComputerStrategy:
                         0] == True and row == self.board_action.verify_move(column - 1)[1]:
                         computer_move = column - 1
                         return computer_move
-                    elif self._board[row][column + 1] == empty and self.board_action.verify_move(column + 1)[
+                    elif column + 1 < len(self._board[row]) and self._board[row][column + 1] == empty and self.board_action.verify_move(column + 1)[
                         0] == True and row == self.board_action.verify_move(column + 1)[1]:
                         computer_move = column + 1
                         return computer_move
-                    elif self._board[row + 1][column] == empty and self.board_action.verify_move(column)[
+                    elif row + 1 < len(self._board) and self._board[row + 1][column] == empty and self.board_action.verify_move(column)[
                         0] == True and row + 1 == self.board_action.verify_move(column)[1]:
                         computer_move = column
                         return computer_move
@@ -335,6 +335,8 @@ class ComputerStrategy:
             value = -math.inf
             for column in valid_locations:
                 row = self.get_next_open_row(board, column)
+                if row is None:
+                    continue
                 temp_board = copy.deepcopy(board)
                 temp_board[row][column] = computer
                 new_score = self.minimax(temp_board, depth - 1, alpha, beta, False)
@@ -347,6 +349,8 @@ class ComputerStrategy:
             value = math.inf
             for column in valid_locations:
                 row = self.get_next_open_row(board, column)
+                if row is None:
+                    continue
                 temp_board = copy.deepcopy(board)
                 temp_board[row][column] = user
                 new_score = self.minimax(temp_board, depth - 1, alpha, beta, True)
