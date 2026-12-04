@@ -1,0 +1,11 @@
+{
+  "nodeModulesDir": "manual",
+  "compilerOptions": {
+    "strict": true,
+    "lib": ["deno.window", "dom"]
+  },
+  "imports": {
+    "zod": "npm:zod",
+    "@supabase/supabase-js": "npm:@supabase/supabase-js"
+  }
+}
