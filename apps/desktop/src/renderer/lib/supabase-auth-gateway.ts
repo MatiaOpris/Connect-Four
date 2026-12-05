@@ -24,14 +24,16 @@ export function createSupabaseAuthGateway(supabase: SupabaseClient): AuthGateway
       if (sessionErr || !sessionData.session) {
         return null;
       }
-      return mapSupabaseUser(sessionData.session.user);
+      const mapped = mapSupabaseUser(sessionData.session.user);
+      return mapped && mapped.emailConfirmed ? mapped : null;
     },
 
     onAuthStateChange(
       listener: (event: AuthChangeEvent, user: AuthSessionUser | null) => void,
     ): () => void {
       const { data } = supabase.auth.onAuthStateChange((event, session) => {
-        listener(event as AuthChangeEvent, mapSupabaseUser(session?.user));
+        const mapped = mapSupabaseUser(session?.user);
+        listener(event as AuthChangeEvent, mapped && mapped.emailConfirmed ? mapped : null);
       });
       return () => {
         data.subscription.unsubscribe();
@@ -46,6 +48,9 @@ export function createSupabaseAuthGateway(supabase: SupabaseClient): AuthGateway
       const mapped = mapSupabaseUser(data.user);
       if (!mapped) {
         throw new Error('Authentication succeeded without a valid user record');
+      }
+      if (!mapped.emailConfirmed) {
+        throw new Error('Please verify your email address before signing in.');
       }
       return mapped;
     },
