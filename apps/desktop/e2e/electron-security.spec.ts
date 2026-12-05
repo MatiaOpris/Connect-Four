@@ -46,7 +46,10 @@ test('renderer has no Node.js access (nodeIntegration off, contextIsolation on, 
   });
 
   const prefs = await app.evaluate(({ BrowserWindow }) => {
-    const wp = BrowserWindow.getAllWindows()[0]?.webContents.getLastWebPreferences();
+    const wc = BrowserWindow.getAllWindows()[0]?.webContents as unknown as
+      | { getLastWebPreferences?: () => Record<string, unknown> }
+      | undefined;
+    const wp = wc?.getLastWebPreferences?.();
     return {
       contextIsolation: wp?.contextIsolation,
       nodeIntegration: wp?.nodeIntegration,
