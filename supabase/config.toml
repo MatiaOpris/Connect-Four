@@ -40,11 +40,11 @@ otp_expiry = 3600
 
 [auth.email.template.confirmation]
 subject = "Confirm your Connect Four account"
-content_path = "./templates/confirmation.html"
+content_path = "./supabase/templates/confirmation.html"
 
 [auth.email.template.recovery]
 subject = "Reset your Connect Four password"
-content_path = "./templates/recovery.html"
+content_path = "./supabase/templates/recovery.html"
 
 [functions.game-create]
 verify_jwt = true
