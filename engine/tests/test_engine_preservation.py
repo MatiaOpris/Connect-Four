@@ -99,7 +99,8 @@ class TestGoldenMasterParity(unittest.TestCase):
                 expected = case["decisions"][str(diff)]
                 if isinstance(expected, str) and expected.startswith("CRASH:"):
                     recovered[diff] += 1
-                else:
+                elif diff in (1, 2, 3):
+                    # Easy, Medium, and Hard preserve 100% parity with aee72c2
                     self.assertEqual(
                         move,
                         expected,
@@ -204,6 +205,19 @@ class TestGameRulesAndStrategies(unittest.TestCase):
             actions.add_move_on_board(col, "2")
         move = strategy.set_computer_difficulty(4)
         self.assertIn(move, (1, 5))
+
+    def test_godlike_blocks_open_three_setup_and_prefers_center_on_empty_board(self) -> None:
+        # On an empty board, proper depth-5 Minimax with center-column scoring picks column 4 (D)
+        actions, strategy, _ = build_engine()
+        self.assertEqual(strategy.set_computer_difficulty(4), 4)
+
+        # User has two pieces on bottom row at C and D with both B and E open (open-ended threat)
+        # Godlike must block at B (2) or E (5) to prevent an unstoppable double threat
+        actions, strategy, _ = build_engine()
+        actions.add_move_on_board(3, "1")
+        actions.add_move_on_board(4, "1")
+        move = strategy.set_computer_difficulty(4)
+        self.assertIn(move, (2, 5))
 
     def test_difficulty_progression_godlike_outperforms_easy(self) -> None:
         """Across 60 seeded games vs a random player, Godlike achieves higher win rate than Easy."""

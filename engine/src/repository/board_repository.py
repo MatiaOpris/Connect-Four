@@ -136,42 +136,46 @@ class BoardActions:
                 return True, row, move
         return False, None, None
 
-    def check_winner(self, player):
+    def check_winner(self, player, board=None):
+        if board is None:
+            board = self._board
         rows, columns, piece_alignment = 6, 7, 4
         # horizontal check
         for row in range(1, rows + 1):
             for column in range(1, columns - 2):
-                if all(self._board[row][column + i] == player for i in range(piece_alignment)):
+                if all(board[row][column + i] == player for i in range(piece_alignment)):
                     return True
 
         # vertical check
         for row in range(1, rows - 2):
             for column in range(1, columns + 1):
-                if all(self._board[row + i][column] == player for i in range(piece_alignment)):
+                if all(board[row + i][column] == player for i in range(piece_alignment)):
                     return True
 
         # upward diagonal check
         for row in range(1, rows - 2):
             for column in range(1, columns - 2):
-                if all(self._board[row + i][column + i] == player for i in range(piece_alignment)):
+                if all(board[row + i][column + i] == player for i in range(piece_alignment)):
                     return True
 
         # downwards diagonal check
         for row in range(piece_alignment, rows + 1):
             for column in range(1, columns - 2):
-                if all(self._board[row - i][column + i] == player for i in range(piece_alignment)):
+                if all(board[row - i][column + i] == player for i in range(piece_alignment)):
                     return True
         return False
 
-    def is_game_over(self):
+    def is_game_over(self, board=None):
+        if board is None:
+            board = self._board
         user, computer, empty, rows, columns = '1', '2', '0', 7, 8
-        if self.check_winner(user):
+        if self.check_winner(user, board):
             return True, user
-        elif self.check_winner(computer):
+        elif self.check_winner(computer, board):
             return True, computer
         for row in range(1, rows):
             for column in range(1, columns):
-                if self._board[row][column] == empty:
+                if board[row][column] == empty:
                     return False, None
         return True, None
 
@@ -195,7 +199,7 @@ class ComputerStrategy:
         self._board = board_action.get_board()
 
     def set_computer_difficulty(self, difficulty):
-        easy_level, medium_level, hard_level, godlike_level, maximum_depth_of_analysis = 1, 2, 3, 4, 2
+        easy_level, medium_level, hard_level, godlike_level, maximum_depth_of_analysis = 1, 2, 3, 4, 5
         if difficulty == easy_level:
             return self.easy_difficulty_move()
         elif difficulty == medium_level:
@@ -255,12 +259,14 @@ class ComputerStrategy:
                     computer_move = column
                     return computer_move
 
-    def get_valid_moves(self):
+    def get_valid_moves(self, board=None):
+        if board is None:
+            board = self._board
         valid_moves = []
         columns, rows, empty = 8, 6, '0'
         for column in range(1, columns):
             for row in range(rows, 0, -1):
-                if self._board[row][column] == empty:
+                if board[row][column] == empty:
                     valid_moves.append(column)
                     break
         return valid_moves
@@ -290,16 +296,14 @@ class ComputerStrategy:
         return None
 
     def godlike_difficulty_move(self, depth):
-        valid_locations = self.get_valid_moves()
-        best_score = -math.inf
-        best_column = random.choice(valid_locations)
-
-        if self.block_player_win() is not None:
-            computer_move = self.block_player_win()
-            return computer_move
+        valid_locations = [c for c in (4, 3, 5, 2, 6, 1, 7) if c in self.get_valid_moves()]
         if self.try_to_win() is not None:
-            computer_move = self.try_to_win()
-            return computer_move
+            return self.try_to_win()
+        if self.block_player_win() is not None:
+            return self.block_player_win()
+
+        best_score = -math.inf
+        best_column = valid_locations[0]
 
         computer = '2'
         for column in valid_locations:
@@ -316,20 +320,23 @@ class ComputerStrategy:
 
     def minimax(self, board, depth, alpha, beta, maximizing_player):
         user, computer = '1', '2'
-        game_status, winner = self.board_action.is_game_over()
+        game_status, winner = self.board_action.is_game_over(board)
 
         if depth == 0 or game_status:
             if game_status:
                 if winner == computer:
-                    return 100000000000000
+                    return 100000000000000 + depth
                 elif winner == user:
-                    return -10000000000000
+                    return -10000000000000 - depth
                 else:
                     return 0
             else:
                 return self.score_position(board, computer)
 
-        valid_locations = self.get_valid_moves()
+        open_cols = set(self.get_valid_moves(board))
+        valid_locations = [c for c in (4, 3, 5, 2, 6, 1, 7) if c in open_cols]
+        if not valid_locations:
+            return 0
 
         if maximizing_player:
             value = -math.inf
@@ -362,43 +369,42 @@ class ComputerStrategy:
 
     @staticmethod
     def get_next_open_row(board, column):
-        for row in range(len(board) - 1, -1, -1):
+        for row in range(len(board) - 1, 0, -1):
             if board[row][column] == '0':
                 return row
 
     def score_position(self, board, player):
         score = 0
-        opponent_piece = '1' if player == '2' else '2'
         rows, columns = 6, 7
 
-        center_column = columns // 2
-        center_array = [board[row][center_column] for row in range(rows)]
+        center_column = 4
+        center_array = [board[row][center_column] for row in range(1, rows + 1)]
         center_count = center_array.count(player)
         score += center_count * 3
 
         # horizontal score
-        for row in range(rows):
-            row_array = [board[row][column] for column in range(columns)]
+        for row in range(1, rows + 1):
+            row_array = [board[row][column] for column in range(1, columns + 1)]
             for column in range(columns - 3):
                 window = row_array[column:column + 4]
                 score += self.evaluate_window(window, player)
 
         # vertical score
-        for column in range(columns):
-            col_array = [board[row][column] for row in range(rows)]
+        for column in range(1, columns + 1):
+            col_array = [board[row][column] for row in range(1, rows + 1)]
             for row in range(rows - 3):
                 window = col_array[row:row + 4]
                 score += self.evaluate_window(window, player)
 
         # upward diagonal score
-        for row in range(rows - 3):
-            for column in range(columns - 3):
+        for row in range(1, rows - 2):
+            for column in range(1, columns - 2):
                 window = [board[row + i][column + i] for i in range(4)]
                 score += self.evaluate_window(window, player)
 
         # downward diagonal score
-        for row in range(3, rows):
-            for column in range(columns - 3):
+        for row in range(4, rows + 1):
+            for column in range(1, columns - 2):
                 window = [board[row - i][column + i] for i in range(4)]
                 score += self.evaluate_window(window, player)
 
@@ -417,7 +423,9 @@ class ComputerStrategy:
             score += 2
 
         if window.count(opponent_piece) == 3 and window.count(empty_cell) == 1:
-            score -= 4
+            score -= 8
+        elif window.count(opponent_piece) == 2 and window.count(empty_cell) == 2:
+            score -= 2
 
         return score
 
