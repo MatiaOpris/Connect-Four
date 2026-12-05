@@ -338,6 +338,8 @@ Deno.test('HttpEngineClient signs requests with HMAC-SHA256 matching Python engi
   const secret = '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef';
   const body = '{"board":[[0,0,0,0,0,0,0]],"column":4,"difficulty":"easy"}';
   const sig = await signEnginePayload(secret, '1700000000', body);
+  // Exact digest verified against Python `engine/service/security.py:compute_hmac_signature`
+  assertEquals(sig, '11a5ca92ea1deaaff66d8c2de14e8f20f342351c04107a33add13f55d942c521');
   assertEquals(sig.length, 64);
 
   const captured: Record<string, string> = {};
