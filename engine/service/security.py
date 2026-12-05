@@ -6,6 +6,7 @@ import hashlib
 import hmac
 import os
 import time
+from pathlib import Path
 
 MAX_BODY_BYTES = 16_384
 MAX_CLOCK_SKEW_SECONDS = 60
@@ -54,4 +55,18 @@ def verify_hmac_request(
 def load_hmac_secret(explicit_secret: str | None = None) -> str:
     if explicit_secret is not None:
         return explicit_secret
-    return os.environ.get("ENGINE_HMAC_SECRET", "")
+    env_val = os.environ.get("ENGINE_HMAC_SECRET", "")
+    if env_val:
+        return env_val
+
+    # Fallback for local dev when uvicorn is launched without --env-file
+    repo_env = Path(__file__).resolve().parents[2] / ".env"
+    if repo_env.is_file():
+        for line in repo_env.read_text(encoding="utf-8").splitlines():
+            stripped = line.strip()
+            if not stripped or stripped.startswith("#") or "=" not in stripped:
+                continue
+            key, val = stripped.split("=", 1)
+            if key.strip() == "ENGINE_HMAC_SECRET":
+                return val.strip().strip('"').strip("'")
+    return ""

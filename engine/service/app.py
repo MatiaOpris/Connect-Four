@@ -37,6 +37,10 @@ from service.security import (
 logger = logging.getLogger("connect_four.engine_service")
 
 
+class PayloadTooLargeError(Exception):
+    """Raised when a streaming/chunked body exceeds MAX_BODY_BYTES."""
+
+
 def _error_payload(code: str, message: str, request_id: str) -> dict[str, Any]:
     return {
         "error": {
@@ -79,17 +83,6 @@ def create_app(*, hmac_secret: str | None = None, environment: str | None = None
                 ),
             )
 
-        body = await request.body()
-        if len(body) > MAX_BODY_BYTES:
-            return JSONResponse(
-                status_code=413,
-                content=_error_payload(
-                    "PAYLOAD_TOO_LARGE",
-                    "Request payload exceeds maximum allowed size",
-                    request_id,
-                ),
-            )
-
         response = await call_next(request)
         response.headers["X-Request-Id"] = request_id
         response.headers["X-Content-Type-Options"] = "nosniff"
@@ -98,12 +91,24 @@ def create_app(*, hmac_secret: str | None = None, environment: str | None = None
 
     async def require_hmac(request: Request) -> None:
         raw_body = await request.body()
+        if len(raw_body) > MAX_BODY_BYTES:
+            raise PayloadTooLargeError("Request payload exceeds maximum allowed size")
         secret = load_hmac_secret(hmac_secret)
         verify_hmac_request(
             secret=secret,
             timestamp_header=request.headers.get("X-Engine-Timestamp"),
             signature_header=request.headers.get("X-Engine-Signature"),
             raw_body=raw_body,
+        )
+
+    @app.exception_handler(PayloadTooLargeError)
+    async def _handle_payload_too_large(
+        request: Request, exc: PayloadTooLargeError
+    ) -> JSONResponse:
+        req_id = getattr(request.state, "request_id", str(uuid.uuid4()))
+        return JSONResponse(
+            status_code=413,
+            content=_error_payload("PAYLOAD_TOO_LARGE", str(exc), req_id),
         )
 
     @app.exception_handler(HmacVerificationError)
