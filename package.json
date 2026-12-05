@@ -8,7 +8,7 @@
   ],
   "scripts": {
     "dev": "concurrently -n engine,desktop -c cyan,magenta \"npm run dev:engine\" \"npm run dev:desktop\"",
-    "dev:engine": ".venv/bin/uvicorn service.app:create_app --factory --app-dir engine --host 127.0.0.1 --port 8787 --reload",
+    "dev:engine": ".venv/bin/uvicorn service.app:create_app --factory --app-dir engine --host 0.0.0.0 --port 8787 --reload",
     "dev:desktop": "npm --workspace @connect-four/desktop run start",
     "build": "npm --workspace @connect-four/desktop run typecheck && npm --workspace @connect-four/desktop run build:renderer",
     "package": "npm --workspace @connect-four/desktop run package",

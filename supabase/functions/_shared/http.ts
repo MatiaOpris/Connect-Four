@@ -33,7 +33,14 @@ export function resolveAllowedOrigin(originHeader: string | null, extraOriginsCs
       }
     }
   }
-  return allowed.has(originHeader) ? originHeader : null;
+  if (allowed.has(originHeader)) {
+    return originHeader;
+  }
+  // Allow local Vite dev server on any ephemeral port (e.g. 5173, 5174, 5175)
+  if (/^http:\/\/(?:localhost|127\.0\.0\.1):\d{4,5}$/.test(originHeader)) {
+    return originHeader;
+  }
+  return null;
 }
 
 export function buildSecurityHeaders(originHeader: string | null, requestId: string, extraOriginsCsv?: string): Headers {
