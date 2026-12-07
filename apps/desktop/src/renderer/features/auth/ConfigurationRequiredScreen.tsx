@@ -36,9 +36,8 @@ export function ConfigurationRequiredScreen() {
             <p>4. npm run dev</p>
           </div>
           <p>
-            See <code>README.md</code> for full local and hosted Supabase instructions. Never place{' '}
-            <code>SUPABASE_SERVICE_ROLE_KEY</code> or <code>ENGINE_HMAC_SECRET</code> in{' '}
-            <code>VITE_*</code> variables.
+            See <code>README.md</code> for full local and hosted Supabase instructions. Never place
+            server-side service-role or HMAC secrets in <code>VITE_*</code> variables.
           </p>
         </CardContent>
       </Card>
